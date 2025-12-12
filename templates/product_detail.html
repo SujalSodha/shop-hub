@@ -1,0 +1,174 @@
+<!-- templates/product_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - ShopHub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- Product Image -->
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" class="img-fluid rounded" alt="{{ product.name }}">
+                {% else %}
+                    <img src="https://via.placeholder.com/600x400?text={{ product.name }}" 
+                         class="img-fluid rounded" alt="{{ product.name }}">
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="col-md-6">
+            <div class="mb-3">
+                {% if product.is_new %}
+                    <span class="badge bg-success me-2">New Arrival</span>
+                {% endif %}
+                {% if product.is_featured %}
+                    <span class="badge" style="background: #ffd700; color: #333;">Featured</span>
+                {% endif %}
+            </div>
+
+            <h2 class="fw-bold mb-3">{{ product.name }}</h2>
+            
+            <div class="mb-3">
+                <a href="{% url 'category_products' product.category.slug %}" class="text-decoration-none">
+                    <span class="badge bg-secondary">
+                        <i class="{{ product.category.icon }}"></i> {{ product.category.name }}
+                    </span>
+                </a>
+            </div>
+
+            <!-- Price -->
+            <div class="mb-4">
+                {% if product.discount_price %}
+                    <h3 class="text-danger fw-bold d-inline">₹{{ product.discount_price }}</h3>
+                    <h5 class="text-muted text-decoration-line-through d-inline ms-2">₹{{ product.price }}</h5>
+                    <span class="badge bg-danger ms-2">Save {{ product.get_discount_percentage }}%</span>
+                {% else %}
+                    <h3 class="text-primary fw-bold">₹{{ product.price }}</h3>
+                {% endif %}
+            </div>
+
+            <!-- Stock Status -->
+            <div class="mb-4">
+                {% if product.is_in_stock %}
+                    {% if product.is_low_stock %}
+                        <p class="text-warning">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            <strong>Hurry! Only {{ product.stock }} left in stock</strong>
+                        </p>
+                    {% else %}
+                        <p class="text-success">
+                            <i class="fas fa-check-circle"></i> In Stock ({{ product.stock }} available)
+                        </p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-danger">
+                        <i class="fas fa-times-circle"></i> Out of Stock
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Description -->
+            <div class="mb-4">
+                <h5>Description</h5>
+                <p class="text-muted">{{ product.description }}</p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 mb-4">
+                {% if user.is_authenticated %}
+                    {% if product.is_in_stock %}
+                        {% if in_cart %}
+                            <a href="{% url 'cart' %}" class="btn btn-success flex-fill">
+                                <i class="fas fa-check"></i> Go to Cart
+                            </a>
+                        {% else %}
+                            <a href="{% url 'add_to_cart' product.id %}" class="btn btn-primary flex-fill">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <button class="btn btn-secondary flex-fill" disabled>
+                            <i class="fas fa-times"></i> Out of Stock
+                        </button>
+                    {% endif %}
+
+                    {% if in_wishlist %}
+                        <a href="{% url 'remove_from_wishlist' product.id %}" class="btn btn-danger">
+                            <i class="fas fa-heart"></i>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'add_to_wishlist' product.id %}" class="btn btn-outline-danger">
+                            <i class="far fa-heart"></i>
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-primary flex-fill">
+                        <i class="fas fa-sign-in-alt"></i> Login to Purchase
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- Product Info -->
+            <div class="card bg-light border-0">
+                <div class="card-body">
+                    <h6 class="mb-3">Product Information</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-eye text-primary"></i> 
+                            <strong>Views:</strong> {{ product.views }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-calendar text-primary"></i> 
+                            <strong>Added:</strong> {{ product.created_at|date:"M d, Y" }}
+                        </li>
+                        <li>
+                            <i class="fas fa-sync text-primary"></i> 
+                            <strong>Updated:</strong> {{ product.updated_at|date:"M d, Y" }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="mt-5">
+        <h3 class="mb-4">Related Products</h3>
+        <div class="row">
+            {% for related in related_products %}
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="card product-card">
+                    <div class="position-relative">
+                        {% if related.image %}
+                            <img src="{{ related.image.url }}" class="product-img" alt="{{ related.name }}">
+                        {% else %}
+                            <img src="https://via.placeholder.com/300x250?text={{ related.name }}" 
+                                 class="product-img" alt="{{ related.name }}">
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">{{ related.name|truncatewords:5 }}</h6>
+                        <div class="mb-3">
+                            {% if related.discount_price %}
+                                <span class="text-danger fw-bold">₹{{ related.discount_price }}</span>
+                                <small class="text-muted text-decoration-line-through ms-1">₹{{ related.price }}</small>
+                            {% else %}
+                                <span class="fw-bold text-primary">₹{{ related.price }}</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'product_detail' related.slug %}" class="btn btn-primary btn-sm w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

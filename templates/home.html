@@ -1,0 +1,206 @@
+<!-- templates/home.html -->
+{% extends 'base.html' %}
+
+{% block title %}Home - ShopHub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Hero Section -->
+    <div class="hero-section text-center mb-5">
+        <h1 class="display-4 fw-bold mb-3">Welcome to ShopHub</h1>
+        <p class="lead text-muted">Discover amazing products at unbeatable prices</p>
+
+        <!-- Search Bar -->
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-6">
+                <form method="GET" action="{% url 'home' %}">
+                    <div class="search-bar">
+                        <input type="text" name="search" class="form-control" placeholder="Search products..."
+                            value="{{ search_query }}">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="categories-section mb-5">
+        <h3 class="text-center mb-4">Shop by Category</h3>
+        <div class="text-center">
+            <a href="{% url 'home' %}" class="category-pill {% if not request.GET.category %}active{% endif %}">
+                <i class="fas fa-th"></i> All Products
+            </a>
+            {% for category in categories %}
+            <a href="?category={{ category.slug }}"
+                class="category-pill {% if request.GET.category == category.slug %}active{% endif %}">
+                <i class="{{ category.icon }}"></i> {{ category.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Featured Products -->
+    {% if featured_products %}
+    <div class="featured-section mb-5">
+        <h3 class="mb-4">
+            <i class="fas fa-star text-warning"></i> Featured Products
+        </h3>
+        <div class="row">
+            {% for product in featured_products %}
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="card product-card">
+                    <div class="position-relative">
+                        <span class="badge badge-custom badge-featured">Featured</span>
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/300x250?text={{ product.name }}" class="product-img"
+                            alt="{{ product.name }}">
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">{{ product.name|truncatewords:5 }}</h6>
+                        <p class="text-muted small mb-2">
+                            <i class="fas fa-tag"></i> {{ product.category.name }}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            {% if product.discount_price %}
+                            <div>
+                                <span class="text-danger fw-bold">₹{{ product.discount_price }}</span>
+                                <small class="text-muted text-decoration-line-through ms-1">₹{{ product.price }}</small>
+                            </div>
+                            {% else %}
+                            <span class="fw-bold text-primary">₹{{ product.price }}</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary btn-sm w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- New Arrivals -->
+    <div class="new-arrivals-section mb-5">
+        <h3 class="mb-4">
+            <i class="fas fa-fire text-danger"></i> New Arrivals
+        </h3>
+        <div class="row">
+            {% for product in new_arrivals %}
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="card product-card">
+                    <div class="position-relative">
+                        {% if product.is_new %}
+                        <span class="badge badge-custom badge-new">New</span>
+                        {% endif %}
+                        {% if product.discount_price %}
+                        <span class="badge badge-custom badge-sale" style="left: auto; right: 10px;">
+                            -{{ product.get_discount_percentage }}%
+                        </span>
+                        {% endif %}
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/300x250?text={{ product.name }}" class="product-img"
+                            alt="{{ product.name }}">
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">{{ product.name|truncatewords:5 }}</h6>
+                        <p class="text-muted small mb-2">
+                            <i class="fas fa-tag"></i> {{ product.category.name }}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            {% if product.discount_price %}
+                            <div>
+                                <span class="text-danger fw-bold">₹{{ product.discount_price }}</span>
+                                <small class="text-muted text-decoration-line-through ms-1">₹{{ product.price }}</small>
+                            </div>
+                            {% else %}
+                            <span class="fw-bold text-primary">₹{{ product.price }}</span>
+                            {% endif %}
+                        </div>
+
+                        {% if product.is_low_stock %}
+                        <p class="text-danger small mb-2">
+                            <i class="fas fa-exclamation-circle"></i> Only {{ product.stock }} left!
+                        </p>
+                        {% endif %}
+
+                        <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary btn-sm w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- All Products -->
+    {% if products %}
+    <div class="all-products-section">
+        <h3 class="mb-4">
+            <i class="fas fa-shopping-bag"></i> All Products
+        </h3>
+        <div class="row">
+            {% for product in products %}
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="card product-card">
+                    <div class="position-relative">
+                        {% if product.is_featured %}
+                        <span class="badge badge-custom badge-featured">Featured</span>
+                        {% elif product.is_new %}
+                        <span class="badge badge-custom badge-new">New</span>
+                        {% endif %}
+                        {% if product.discount_price %}
+                        <span class="badge badge-custom badge-sale" style="left: auto; right: 10px;">
+                            -{{ product.get_discount_percentage }}%
+                        </span>
+                        {% endif %}
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/300x250?text={{ product.name }}" class="product-img"
+                            alt="{{ product.name }}">
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">{{ product.name|truncatewords:5 }}</h6>
+                        <p class="text-muted small mb-2">
+                            <i class="fas fa-tag"></i> {{ product.category.name }}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            {% if product.discount_price %}
+                            <div>
+                                <span class="text-danger fw-bold">₹{{ product.discount_price }}</span>
+                                <small class="text-muted text-decoration-line-through ms-1">₹{{ product.price }}</small>
+                            </div>
+                            {% else %}
+                            <span class="fw-bold text-primary">₹{{ product.price }}</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary btn-sm w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-shopping-basket fa-3x text-muted mb-3"></i>
+        <h4 class="text-muted">No products found</h4>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
